@@ -16,6 +16,6 @@ Use exact returned step keys, with static dot access to `nodes.<key>`; bracket a
 
 After branches converge, read conditional results through the merge snapshot. An absent branch entry is distinguishable from an executed result; direct access to a skipped step fails. A snapshot entry for an action still holds its exchange, so its provider data remains under `.response.body`.
 
-Step code is JavaScript supplied through `code.javascript`. Imports, dynamic imports, `eval`, `console`, and timers/sleep are unavailable. Use `const`/`let` and JSON-serializable returned values. Keep provider HTTP work in actions, reshaping in transformations, routing in decisions, and iteration control in loops. Secrets never belong in returned values, error text, logs or literal code.
+Supply Step JavaScript through `code.javascript`. Keep each Step self-contained. The Runtime prohibits module loading, evaluating code from strings, console output and timers. Use `const` or `let` for declarations and return JSON-serializable values. Use Actions for provider requests, Transformations for reshaping data, Decisions for routing and Loops for iteration. Secrets never belong in returned values, error text, logs or literal code.
 
 A failure stops the affected run and records evidence. Actions and transformations have a `success` handle; there is no error handle or `nodes.<step>__error` recovery output. Handle documented business outcomes through accepted provider responses followed by explicit transformation/decision logic.

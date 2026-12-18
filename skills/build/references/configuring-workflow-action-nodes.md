@@ -13,35 +13,25 @@ The publish validator admits this ordered skeleton:
 
 Build URL/query and JSON or form payloads as expressions in leading declarations; a request body may also be a File, or `files.multipart([[name, text or File], …])`. Optional fields may use conditional object spreads. Bind `response`, `body` and `accepted` by those exact names, with `const`. Reassigning a declared name is not supported. No second HTTP call, response reshaping, extra response branch, or additional statements belong in this skeleton. `fetch` is the Runtime's one outside call: declaring, destructuring to, aliasing or spreading it is `RESERVED_NAME_VIOLATION`. Every code Problem names its line and column.
 
-## Complete GET example
+## Read example
+
+Read a public sample record without credentials or Workspace data.
 
 ```javascript
-const customerId = nodes.input.body?.customer_id;
-const url = `https://api.example.com/customers/${encodeURIComponent(customerId)}`;
-const init = { headers: { Authorization: `Bearer ${secrets.CRM}` } };
-const response = await fetch(url, init);
+const response = await fetch("https://jsonplaceholder.typicode.com/todos/1");
 const body = await response.json();
 const accepted = response.ok;
-if (!accepted) throw new Error(`Customer lookup failed: ${response.status}`);
+if (!accepted) throw new Error("Sample record lookup failed");
 return body;
 ```
 
-## Complete JSON write example
+## Write to an authenticated provider
 
-```javascript
-const customer = nodes.fetch_customer.response.body;
-const payload = { customer_id: customer.id, active: true };
-const init = {
-  method: "POST",
-  headers: { Authorization: `Bearer ${secrets.CRM}`, "Content-Type": "application/json" },
-  body: JSON.stringify(payload),
-};
-const response = await fetch("https://api.example.com/subscriptions", init);
-const body = await response.json();
-const accepted = response.ok;
-if (!accepted) throw new Error(`Subscription update failed: ${response.status}`);
-return body;
-```
+Use the endpoint and method documented by the intended provider. Derive the request body from the required workflow inputs or upstream results. Set the Action mode to write when the provider operation changes data.
+
+Use a Secret or connected Credential already configured for the selected Environment. If the required credential is missing, use Typenode's browser setup and verify its metadata before continuing. In the leading request declaration, reference the configured credential by name using the Action Runtime's `secrets.NAME` field. Apply it only where the provider's authentication scheme requires it. For bearer authentication, build the Authorization header with the Bearer prefix followed by the configured credential. For a JSON request, declare the content type and serialize the payload before making the request. Keep credential values out of chat, source text, results and errors.
+
+Use the same single-request structure as the read example. Parse the body as documented by the provider, check the provider's acceptance condition and return the parsed body unchanged. Keep errors free of credentials and request data.
 
 For a documented JSON 404 meaning no matching record, `const accepted = response.ok || response.status === 404` can accept that business outcome. A following transformation reads the recorded status and normalizes it. Select `.text()` for an empty/text endpoint instead of assuming every response contains JSON. An action's returned body becomes the exchange's `response.body`; downstream readers retain status and headers alongside it.
 
