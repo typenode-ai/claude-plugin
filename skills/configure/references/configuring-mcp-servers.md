@@ -8,7 +8,7 @@
 
 The caller needs effective `workflow.invoke` access to the bound workflow in the selected environment. A server or binding does not grant that access. Use access-management guidance for a requested access change. Discovery and a successful binding receipt are separate from an authorized invocation and a verified business result; report only the stages actually observed.
 
-Existing skill IDs can also be bound when available and authorized. The Claude plugin cannot create or list customer-authored skills; it omits those management tools. Binding an existing skill is not installation of a native plugin skill.
+Existing skill IDs can also be bound when available and authorized. The Claude plugin cannot create or list customer-authored skills; it omits those management tools. A bound Skill is served by the Custom MCP connector. Built-in Skills come with the Typenode Plugin.
 
 When configuring connections, credentials, or consequential actions, read [handoffs](handoffs.md).
 
