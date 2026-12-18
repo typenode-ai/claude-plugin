@@ -4,22 +4,21 @@ An action makes exactly one `fetch` and returns the parsed provider body unchang
 
 The publish validator admits this ordered skeleton:
 
-1. Leading `const` declarations for upstream inputs, secret references and request construction. Secret declarations may be interleaved with request constants.
+1. Leading `const` or `let` declarations for upstream inputs and request construction. `secrets.NAME` may be used directly anywhere in them, for example inside a header value.
 2. `const response = await fetch(url, init)` (or the one-argument form).
-3. `const body = await response.json()` or `.text()`.
+3. `const body = await response.json()` or `.text()`; with `responseType: "file"` in `init`, `.file()` keeps the response as a File.
 4. `const accepted = ...` using provider-documented acceptance.
 5. `if (!accepted) throw new Error(...)` immediately afterward, with secret-free error text.
 6. Final `return body`.
 
-Build URL/query and JSON or form payloads as expressions in leading constants. Optional fields may use conditional object spreads. Bind `response`, `body` and `accepted` by those exact names. No second HTTP call, response reshaping, extra response branch, or additional statements belong in this skeleton.
+Build URL/query and JSON or form payloads as expressions in leading declarations; a request body may also be a File, or `files.multipart([[name, text or File], …])`. Optional fields may use conditional object spreads. Bind `response`, `body` and `accepted` by those exact names, with `const`. Reassigning a declared name is not supported. No second HTTP call, response reshaping, extra response branch, or additional statements belong in this skeleton. `fetch` is the Runtime's one outside call: declaring, destructuring to, aliasing or spreading it is `RESERVED_NAME_VIOLATION`. Every code Problem names its line and column.
 
 ## Complete GET example
 
 ```javascript
 const customerId = nodes.input.body?.customer_id;
-const token = secrets.CRM;
 const url = `https://api.example.com/customers/${encodeURIComponent(customerId)}`;
-const init = { headers: { Authorization: `Bearer ${token}` } };
+const init = { headers: { Authorization: `Bearer ${secrets.CRM}` } };
 const response = await fetch(url, init);
 const body = await response.json();
 const accepted = response.ok;
@@ -31,11 +30,10 @@ return body;
 
 ```javascript
 const customer = nodes.fetch_customer.response.body;
-const token = secrets.CRM;
 const payload = { customer_id: customer.id, active: true };
 const init = {
   method: "POST",
-  headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+  headers: { Authorization: `Bearer ${secrets.CRM}`, "Content-Type": "application/json" },
   body: JSON.stringify(payload),
 };
 const response = await fetch("https://api.example.com/subscriptions", init);

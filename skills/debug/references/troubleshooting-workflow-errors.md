@@ -16,7 +16,7 @@ Run output availability is independent of `trace_state`; an available output can
 | Wrong response shape              | Transformation and input/output schemas                          |
 | Routing/loop failure              | Declared handles, supported topology, exact iteration evidence   |
 | Pending/expired input             | Exact wait schema, step key, deadline and received/timeout path  |
-| Publication/configuration refusal | Actual revision, environment, secret kind and terminal operation |
+| Publication/configuration refusal | The Problem's Step, Secret or Variable name and environment; actual revision and terminal operation |
 
 A provider may have received a write before a failure became visible. Retry advice follows the owned result and provider idempotency evidence. There is no universal 5xx rerun policy, error handle or successful partial loop aggregate to recover from.
 
