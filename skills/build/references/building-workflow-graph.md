@@ -1,9 +1,10 @@
 # Author the graph
 
 1. Read `get_workflow` with `include:["steps"]` for an existing workflow; its default summary is not the graph. Preserve returned `steps[]` keys. Create a workflow only for an authorized new-work request.
-2. Add or patch steps with `update_workflow_steps`. Supply `key`, `type`, a concise purpose `description`, and `code.javascript` or `fields` for that type. Action steps also require semantic `mode:"read"|"write"`. Only decisions declare custom handles; other types create fixed handles automatically.
+2. Add or patch steps with `update_workflow_steps`. Supply `key`, `type`, a concise purpose `description`, and `code.javascript` or `fields` for that type. Action steps also require semantic `mode:"read"|"write"`. Only a Decision step may carry connections when it is added, as its custom handles. Every other Step is added without connections, gets its fixed handles automatically and is connected afterwards; an Action or Transformation step has one exit, `success`. An unknown `fields` key is refused (`UNKNOWN_SETTING`) and nothing is saved.
 3. Connect handles after their target steps exist. Respect the actual batch bound; add/configure and connect are phases that may span multiple atomic calls. A failed batch applies none of its operations.
-4. Call `validate_workflow`, repair every reported diagnostic, then re-read with `include:["steps"]`. Report a validated draft as a draft; configuration and publication have separate completion evidence.
+4. Each saved edit returns the Step-rule Problems of the Steps it touched; an Edit check refusal saves nothing. Call `validate_workflow` for every Step and Workflow rule of the whole draft, including the publish source-size limit, plus its build. Repair every Problem at its Step, line and column, then re-read with `include:["steps"]`. Report a validated draft as a draft; configuration and publication have separate completion evidence.
+5. Publication runs the Publish rules before accepting anything: it refuses a draft that breaks any rule, does not build, or uses a Secret or Variable with no value in the target environment. Each refusal is a Problem naming the Step, the name and the environment. Run checks are left to what only a Run can know.
 
 | Type                                 | Fixed handles                           |
 | ------------------------------------ | --------------------------------------- |
@@ -13,7 +14,7 @@
 | Wait for input                       | `received`, `timeout`                   |
 | Output                               | None                                    |
 
-Operations are `add_node`, `patch_node`, `remove_node`, `connect_node_handle` and `disconnect_node_handle`. Their inputs still use the contract's `node`/`node_key` coordinates even though reads expose `steps[]`. Copy the advertised operation schema instead of inventing spellings. Reserved `input` and `output` each exist exactly once. A single-input step cannot receive two branches directly; connect them through a merge with at least two incoming paths.
+Operations are `add_node`, `patch_node`, `remove_node`, `connect_node_handle` and `disconnect_node_handle`. Their inputs still use the contract's `node`/`node_key` coordinates even though reads expose `steps[]`. Copy the advertised operation schema instead of inventing spellings. A Draft has exactly one Input step and one Output step, identified by type rather than key; adding a second is refused, and a Draft holding extras can remove them. A single-input step cannot receive two branches directly; connect them through a merge with at least two incoming paths.
 
 Example connection operation, inside the tool's `operations` array:
 

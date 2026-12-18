@@ -38,3 +38,5 @@ return { handles };
 Inside a loop, a decision may return only one handle and the body must satisfy loop topology guards. Single-match support does not imply supported skip/break/reconverging branch topology. For an approval, a decision follows the wait's `received` path and compares `submitted_input`; the wait itself exposes received/timeout, not approve/reject.
 
 When writing step code or reading branch/loop outputs, read [runtime-data](runtime-data.md).
+
+When a workflow behaves differently depending on who started it or answered a wait, read [caller-rules](caller-rules.md).

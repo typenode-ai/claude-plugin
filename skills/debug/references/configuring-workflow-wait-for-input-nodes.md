@@ -2,7 +2,26 @@
 
 Configure `fields.input_json_schema` and a required `fields.timeout` between one minute and 365 days. Use schema descriptions to explain what the responder supplies. The fixed handles are `received` and `timeout`; connect both into complete paths. Keep wait steps outside loop bodies. Shared downstream single-input steps require a merge.
 
-The destination validates submitted input before accepting it. Downstream code reads `nodes.review_order.submitted_input`. For approve/reject behavior, follow `received` with a decision inspecting the submitted decision value. A timeout is a separate path and supplies no submitted input.
+The destination validates submitted input before accepting it. Downstream code reads `nodes.review_order.submitted_input`, and who submitted it at `nodes.review_order.submitted_by`. For approve/reject behavior, follow `received` with a decision inspecting the submitted decision value. A timeout is a separate path and supplies neither.
+
+To stop a requester approving their own request, require both IDs, require them to differ, and still check the submitted decision:
+
+```javascript
+const requesterId = nodes.input.caller?.principal?.id;
+const approverId = nodes.review_order.submitted_by?.principal?.id;
+const decision = nodes.review_order.submitted_input?.decision;
+const independent =
+  typeof requesterId === "string" && typeof approverId === "string" && requesterId !== approverId;
+const handles = [];
+if (independent && decision === "approve") {
+  handles.push("approved");
+} else {
+  handles.push("fallback");
+}
+return { handles };
+```
+
+To accept an answer only from a member signed in to Typenode, rather than an AI app or an access key, also require `nodes.review_order.submitted_by?.method === "session"`.
 
 Example fields:
 
@@ -29,3 +48,5 @@ For an uncertain delivery, preserve the original request identity and complete a
 When writing step code or reading branch/loop outputs, read [runtime-data](runtime-data.md).
 
 When a tool fails or an operation's outcome is uncertain, read [repair](repair.md).
+
+When a workflow behaves differently depending on who started it or answered a wait, read [caller-rules](caller-rules.md).
