@@ -22,17 +22,7 @@ Synchronous calling has a bounded continuation window; durable waits can continu
 
 ## Read the deployment-owned email address
 
-Supply the exact environment; an authoring-only read does not reveal a deployment-owned address.
-
-```json
-{
-  "tool": "list_triggers",
-  "arguments": {
-    "workflow_id": "00000000-0000-4000-8000-000000000001",
-    "environment_name": "sandbox"
-  }
-}
-```
+To read the deployed email address, call `list_triggers` with the actual `workflow_id` and exact `environment_name`. A read without the environment shows the authored trigger and cannot tell you its deployed address.
 
 When defining caller input or accessing trigger payloads, read [ingress](ingress.md).
 

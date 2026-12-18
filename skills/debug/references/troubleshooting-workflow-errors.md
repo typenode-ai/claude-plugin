@@ -1,7 +1,7 @@
 # Diagnose a run
 
 1. Identify the exact run, environment and reported failure. Use returned IDs to join reads; a display name or the latest workflow draft cannot identify what ran.
-2. Read `get_execution` with `include:["steps"]` for its step timeline. Its default `workflow_snapshot` records the historical deployed shape. If snapshot steps are unavailable, report that evidence gap; today's draft cannot substitute for missing history. Inspect the failed step.
+2. Call `get_execution` with the exact `execution_id`. Include `steps` in `include` to read the step timeline. Use the returned `workflow_snapshot` to identify what was deployed for that run. If snapshot steps are unavailable, report that evidence gap; today's draft cannot substitute for missing history. Inspect the failed step.
 3. Retrieve exact step evidence with `get_step_output`: preserve the step key and the returned one-based `loop_iteration` selector on subsequent pages; omit that argument when the returned value is null. For ranged output, collect every page through `next_offset:null`, then run the byte-verification example below using a working computation tool. Finish this computation before diagnosing the decoded evidence. Report integrity as verified only after the byte count and SHA-256 comparisons succeed. If computation is unavailable, report integrity as unverified. Cursor identity and occurrence identity are different.
 4. Classify the cause from code and evidence, then load only the relevant category reference. Trace a bad value back to its first incorrect producer rather than treating the last failing step as the cause.
 5. Explain evidence, proposed repair, external-effect implications and what is still uncertain. Apply an authorized change, validate the affected draft, and read back. Publication or a new provider-writing test run needs its corresponding authorization and evidence.
@@ -19,15 +19,6 @@ Run output availability is independent of `trace_state`; an available output can
 | Publication/configuration refusal | The Problem's Step, Secret or Variable name and environment; actual revision and terminal operation |
 
 A provider may have received a write before a failure became visible. Retry advice follows the owned result and provider idempotency evidence. There is no universal 5xx rerun policy, error handle or successful partial loop aggregate to recover from.
-
-## Read historical evidence and the step timeline
-
-```json
-{
-  "tool": "get_execution",
-  "arguments": { "execution_id": "00000000-0000-4000-8000-000000000010", "include": ["steps"] }
-}
-```
 
 ## Verify ranged bytes before interpreting them
 
